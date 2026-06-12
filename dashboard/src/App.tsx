@@ -1,10 +1,23 @@
 import { useState } from "react";
+import { getStatus, type DataSource } from "./api/client";
+import { usePoll } from "./api/usePoll";
+import SourceSwitch from "./components/SourceSwitch";
+import StatusBar from "./components/StatusBar";
+import Overview from "./views/Overview";
+import Policy from "./views/Policy";
+import System from "./views/System";
 
 const TABS = ["Overview", "Policy Log", "System"] as const;
 export type Tab = (typeof TABS)[number];
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("Overview");
+  const status = usePoll(getStatus);
+  // Optimistic local copy so the switch flips instantly; the status poll
+  // reconciles it within one cycle.
+  const [sourceOverride, setSourceOverride] = useState<DataSource | null>(null);
+  const source = sourceOverride ?? status.data?.data_source ?? "simulated";
+  const statusWithSource = status.data ? { ...status.data, data_source: source } : null;
 
   return (
     <div className="px-4 py-6 sm:px-8 max-w-[1600px] mx-auto">
@@ -14,10 +27,12 @@ export default function App() {
             TurfCare<span className="text-accent">_</span>Lab
           </h1>
           <p className="text-steel text-xs mt-1 tracking-wider">
-            MDP-ready turf monitoring pipeline — live demo
+            MDP-ready turf monitoring pipeline — updates every 5 s
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <SourceSwitch source={source} onChanged={setSourceOverride} />
+          <StatusBar status={statusWithSource} error={status.error} />
           <span className="stamp bg-ink text-paper">LAB-01</span>
         </div>
       </header>
@@ -36,7 +51,16 @@ export default function App() {
         ))}
       </nav>
 
-      <main>{tab}</main>
+      <main>
+        {tab === "Overview" && <Overview />}
+        {tab === "Policy Log" && <Policy />}
+        {tab === "System" && <System status={statusWithSource} />}
+      </main>
+
+      <footer className="mt-8 pt-3 border-t-2 border-ink/20 text-[11px] text-steel flex justify-between">
+        <span>TurfCare Lab Pipeline — research demonstrator</span>
+        <span>state · policy · ingestion · api · dashboard</span>
+      </footer>
     </div>
   );
 }
