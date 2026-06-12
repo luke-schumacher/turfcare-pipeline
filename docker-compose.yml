@@ -132,6 +132,34 @@ services:
     networks:
       - turfcare-net
 
+  api:
+    build: ./api
+    container_name: turfcare-api
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      state:
+        condition: service_started
+    environment:
+      POSTGRES_HOST: timescaledb
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      STATE_URL: http://state:8001
+      INGESTION_URL: http://ingestion:8000
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      FRAMES_DIR: /data/frames
+      DATA_SOURCE: ${DATA_SOURCE}
+    volumes:
+      - camera-frames:/data/frames:ro
+    ports:
+      - "8003:8003"
+    restart: unless-stopped
+    networks:
+      - turfcare-net
+
   dashboard:
     build: ./dashboard
     container_name: turfcare-dashboard
