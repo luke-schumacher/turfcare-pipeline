@@ -55,13 +55,18 @@ discrete irrigation events are a deliberately simple stand-in for that model.
               observation s_t   ┌───────────────┐        SQL aggregation    │
         ┌──────────────────────▶│ state service │◀──────────────────────────┤
         │                       │ (S of the MDP)│                           │
- ┌──────┴─────┐                 └───────────────┘                           │
+ ┌──────┴─────┐                 └───────┬───────┘                           │
  │   policy   │  action a_t → policy_actions table + MQTT irrigation cmd    │
- │ (rule stub,│                                                             │
- │ future RL) │                 ┌───────────┐                               │
- └────────────┘                 │ dashboard │◀──────────────────────────────┘
-                                │ :8501     │
-                                └───────────┘
+ │ (rule stub,│                         │ proxy                             │
+ │ future RL) │                 ┌───────▼───────┐       SQL (read-only)     │
+ └────────────┘                 │  api gateway  │◀──────────────────────────┘
+                                │     :8003     │
+                                └───────┬───────┘
+                                        │ /api/* (nginx proxy)
+                                ┌───────▼───────┐
+                                │   dashboard   │
+                                │ :8501 (React) │
+                                └───────────────┘
 ```
 
 ## Quick start
@@ -74,8 +79,14 @@ docker compose up --build
 ```
 
 After ~30 seconds, open **http://localhost:8501** — the dashboard shows live
-(simulated) sensor data. The default `.env` samples every 10 s and runs the policy
-every 60 s so demos fill up quickly; the eventual lab default is 60 s sampling.
+(simulated) sensor data, updating every 5 s. The default `.env` samples every 10 s
+and runs the policy every 60 s so demos fill up quickly; the eventual lab default
+is 60 s sampling.
+
+The dashboard runs on synthetic simulator data by default. The header's
+SYNTHETIC DATA / LIVE HARDWARE stamp flips the expected data source
+(`POST /api/source`) — real sensors publish to the same MQTT topics, and all
+future real-hardware logic hooks in behind that endpoint.
 
 Useful spot checks:
 
@@ -97,7 +108,8 @@ curl -X POST http://localhost:8002/action \
 | `ingestion` | `ingestion/` | 8000 | MQTT → validation → TimescaleDB; `/health` |
 | `state` | `state/` | 8001 | **MDP observation space**: `/state/current`, `/state/history?hours=N` |
 | `policy` | `policy/` | 8002 | Rule-based baseline policy: `POST /action`; autonomous control loop |
-| `dashboard` | `dashboard/` | 8501 | Streamlit UI (live feed, health state, policy log, architecture) |
+| `api` | `api/` | 8003 | Read-only API gateway for the dashboard; owns the data-source mode (`/api/source`) |
+| `dashboard` | `dashboard/` | 8501 | React + Tailwind UI (Vite build, nginx); 5 s live updates |
 
 ## MDP formulation
 

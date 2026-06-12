@@ -164,23 +164,7 @@ services:
     build: ./dashboard
     container_name: turfcare-dashboard
     depends_on:
-      - state
-      - policy
-      - timescaledb
-    environment:
-      STATE_URL: http://state:8001
-      POLICY_URL: http://policy:8002
-      INGESTION_URL: http://ingestion:8000
-      MQTT_HOST: mosquitto
-      MQTT_PORT: "1883"
-      POSTGRES_HOST: timescaledb
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-      FRAMES_DIR: /data/frames
-    volumes:
-      - camera-frames:/data/frames:ro
+      - api
     ports:
       - "8501:8501"
     restart: unless-stopped
