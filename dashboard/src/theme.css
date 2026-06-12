@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/saira-condensed/600.css";
+@import "@fontsource/saira-condensed/700.css";
+@import "@fontsource/saira-condensed/800.css";
+
+@theme {
+  --color-paper: #f3f0e7;
+  --color-panel: #fbfaf4;
+  --color-ink: #16191d;
+  --color-steel: #5d6571;
+  --color-blue: #24559f;
+  --color-blueline: rgba(36, 85, 159, 0.16);
+  --color-accent: #e8500a;
+  --color-ok: #1d7a3e;
+  --color-bad: #c0321c;
+  --color-warn: #a96a00;
+  --font-mono: "IBM Plex Mono", "Courier New", monospace;
+  --font-disp: "Saira Condensed", "Arial Narrow", sans-serif;
+}
+
+body {
+  font-family: var(--font-mono);
+  color: var(--color-ink);
+  background:
+    linear-gradient(var(--color-blueline) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, var(--color-blueline) 1px, transparent 1px) 0 0 / 28px 100%,
+    var(--color-paper);
+  min-height: 100vh;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Blueprint panel: hard ink border + offset shadow, like the MobileFabs demo */
+.panel {
+  background: var(--color-panel);
+  border: 2px solid var(--color-ink);
+  box-shadow: 5px 5px 0 rgba(22, 25, 29, 0.12);
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  border-bottom: 2px solid var(--color-ink);
+  padding: 6px 12px 4px;
+}
+
+.panel-head h2 {
+  font-family: var(--font-disp);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 15px;
+}
+
+.stamp {
+  font-family: var(--font-disp);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  padding: 4px 10px 3px;
+  border: 2px solid var(--color-ink);
+}
