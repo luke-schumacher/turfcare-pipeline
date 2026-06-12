@@ -56,7 +56,30 @@ Endpoints (all JSON unless noted):
 - `GET /api/frames/latest` — newest camera JPEG (`image/jpeg`,
   `Cache-Control: no-store`); 404 if none
 - `GET /api/status` — aggregate: MQTT TCP check, DB reachability, ingestion
-  `/health` passthrough, state service reachability, last-reading timestamp/age
+  `/health` passthrough, state service reachability, last-reading timestamp/age,
+  and the current `data_source`
+- `GET /api/source` / `POST /api/source {"source": "simulated"|"live"}` —
+  read/flip the data-source mode (see below)
+
+### Data-source switch
+
+The demo keeps running on synthetic data: the simulator is unchanged and
+remains the default feed. On top of that, the system gets an explicit
+**data-source mode** — deliberately minimal, but consolidated in one place so
+real-hardware support can build on it later:
+
+- The `api` service owns the mode: `DATA_SOURCE` env sets the default
+  (`simulated` for the demo), `POST /api/source` flips it at runtime
+  (in-memory; reverts to the env default on restart).
+- The dashboard header shows the mode as a stamp — `SYNTHETIC DATA` vs
+  `LIVE HARDWARE` — with a small toggle (`SourceSwitch.tsx`) to flip it.
+- Semantics today: real sensors publish to the same MQTT topics by design,
+  so the pipeline cannot yet distinguish origins — the mode is a labeled
+  expectation, not a filter. In `live` mode the StatusBar treats a stale
+  feed as "no hardware data received" rather than an error.
+- Future work hooks here and only here: tagging payloads/schema with a
+  `source` field, filtering queries by source, or stopping the simulator
+  when live hardware connects — all behind the same `/api/source` contract.
 
 Failure handling: each sub-check in `/api/status` reports independently;
 data endpoints return 503 with a JSON `detail` when their backing store is
@@ -81,6 +104,7 @@ dashboard/
     ├── api/usePoll.ts             # generic 5 s polling hook (data, error, age)
     ├── components/                # one file per panel, all independent
     │   ├── StatusBar.tsx          # LIVE ● / STALE indicator + last update age
+    │   ├── SourceSwitch.tsx       # SYNTHETIC DATA / LIVE HARDWARE stamp + toggle
     │   ├── HealthGauge.tsx        # turf_health_score 0–1 bar gauge
     │   ├── StressFlags.tsx        # flags with severity styling
     │   ├── ActionCard.tsx         # latest policy action + reasoning
